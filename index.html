@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صيّادو الأخطاء – لعبة استكشاف بيانات Excel</title>
+<meta name="claude:search" content="لعبة تعليمية بالعربية اسمها صيّادو الأخطاء: يستكشف الطالب جدول أعمار فيه ستة أخطاء مخفية باستخدام فرز وتصفية وتنسيق شرطي يشبه Excel، خلال تسعين ثانية وبثلاثة مسارات (أزرق وأخضر وبرتقالي) بتلميحات مختلفة. تشبه ألعاب البحث عن الأخطاء والمسابقات الصفية.">
+<style>
+:root{
+  --bg:#f4f8f5; --surface:#ffffff; --surface2:#eaf2ec; --text:#1b2a22; --muted:#55685c; --line:#c9d8ce;
+  --dark:#123d26; --green:#217346; --blue:#2f6db5; --orange:#c46a00; --red:#b3372c; --gray:#5e7266; --on-accent:#ffffff;
+  --head:#123d26; --head-text:#ffffff;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1913; --surface:#17241c; --surface2:#1f3126; --text:#e8f1ea; --muted:#9db3a5; --line:#2f4638;
+    --dark:#0b2a19; --green:#3a9b66; --blue:#5b97e0; --orange:#e08a1e; --red:#e0635a; --gray:#8ea597;
+    --head:#0b2a19; --head-text:#ffffff; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1913; --surface:#17241c; --surface2:#1f3126; --text:#e8f1ea; --muted:#9db3a5; --line:#2f4638;
+  --dark:#0b2a19; --green:#3a9b66; --blue:#5b97e0; --orange:#e08a1e; --red:#e0635a; --gray:#8ea597; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6;font-size:17px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+header.top{background:var(--head);color:var(--head-text);border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top h1{margin:0;font-size:1.6rem}
+header.top p{margin:0;opacity:.85;font-size:.95rem}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--orange);display:grid;place-items:center;font-size:1.7rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+h2{margin:0 0 8px;font-size:1.25rem}
+.muted{color:var(--muted)}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.path{border:2px solid transparent;border-radius:14px;padding:16px;color:#fff;text-align:right;cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.path b{font-size:1.15rem}
+.path span{font-size:.95rem;opacity:.95}
+.path.blue{background:var(--blue)} .path.green{background:var(--green)} .path.orange{background:var(--orange)}
+.path:focus-visible,.btn:focus-visible,.tool:focus-visible,.opt:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.btn{background:var(--dark);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.hud{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pill{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
+.pill.path-pill{color:#fff;border:0}
+.timer{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:10px}
+.timer i{display:block;height:100%;background:var(--green);width:100%;transition:width 1s linear,background .3s}
+.timer.low i{background:var(--red)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.tool{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.tool[aria-pressed="true"]{background:var(--orange);color:#fff;border-color:var(--orange)}
+.tool.sel{background:var(--green);color:#fff;border-color:var(--green)}
+select.tool{padding:8px}
+.tablebox{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:420px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:center}
+thead th{background:var(--dark);color:#fff;position:sticky;top:0}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:var(--surface2)}
+td.cf{background:var(--orange)!important;color:#fff;font-weight:700}
+tr.found td{background:color-mix(in srgb,var(--green) 22%,var(--surface))}
+tr.partial td{background:color-mix(in srgb,var(--orange) 22%,var(--surface))}
+tr.bad td{background:color-mix(in srgb,var(--red) 28%,var(--surface))}
+tr.sel td{outline:2px solid var(--blue);outline-offset:-2px}
+.tag{display:inline-block;margin-inline-start:8px;font-size:.8rem;background:var(--green);color:#fff;border-radius:99px;padding:1px 10px}
+.rownum{color:var(--muted);font-size:.85rem}
+.hint{background:var(--surface2);border-radius:12px;padding:10px 14px;margin-top:12px;border:1px dashed var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opt{border:0;border-radius:10px;padding:10px 14px;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.opt:nth-child(1){background:var(--orange)} .opt:nth-child(2){background:var(--blue)} .opt:nth-child(3){background:var(--red)} .opt:nth-child(4){background:var(--gray)}
+.opt.cancel{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+#msg{min-height:1.6em;font-weight:700;margin-top:10px}
+#msg.ok{color:var(--green)} #msg.no{color:var(--red)} #msg.info{color:var(--muted)}
+.steps{margin:6px 0 0;padding-inline-start:22px}
+.res{display:grid;gap:8px;margin-top:10px}
+.res div{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface2);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.res .ok{border-color:var(--green)} .res .miss{border-color:var(--red)}
+.big{font-size:2.6rem;font-weight:800;color:var(--green)}
+.hidden{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.legend span{border-radius:99px;padding:2px 12px;color:#fff;font-size:.85rem;font-weight:700}
+@media (max-width:520px){ body{font-size:16px} .wrap{padding:10px} header.top h1{font-size:1.3rem} th,td{padding:7px 8px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo" aria-hidden="true">🔎</div>
+    <div>
+      <h1>صيّادو الأخطاء</h1>
+      <p>استكشف جدول أعمار العاملين بالفرز والتصفية والتنسيق الشرطي، واصطد ستة أخطاء قبل انتهاء الوقت</p>
+    </div>
+  </header>
+
+  <!-- شاشة البداية -->
+  <section id="start" class="card" aria-labelledby="st">
+    <h2 id="st">اختر مسارك</h2>
+    <p class="muted">الهدف واحد للجميع: اكتشاف القيم المتطرفة والمفقودة وغير الصالحة والمكرّرة. تختلف المسارات في مستوى التلميحات والدعم، ولك أن تجرّب أي مسار.</p>
+    <div class="paths">
+      <button class="path blue" data-path="blue"><b>المسار الأزرق (دعم)</b><span>تلميحات واضحة وبطاقة خطوات مفتوحة تقودك إلى الأخطاء.</span><span>⏱ 90 ثانية</span></button>
+      <button class="path green" data-path="green"><b>المسار الأخضر (أساسي)</b><span>تلميح عن أنواع الأخطاء، وبطاقة الخطوات عند الطلب.</span><span>⏱ 90 ثانية</span></button>
+      <button class="path orange" data-path="orange"><b>المسار البرتقالي (تحدٍّ)</b><span>بلا تلميحات سوى عدد الأخطاء، وبعضها لا يظهر بالفرز وحده.</span><span>⏱ 90 ثانية</span></button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <b>كيف تلعب؟</b>
+      <ol class="steps">
+        <li>استخدم أدوات الشريط: فرز، تصفية، تنسيق شرطي.</li>
+        <li>اضغط على الصف الذي تشك أن فيه خطأ، ثم اختر نوع الخطأ.</li>
+        <li>نقطتان للصف ونوعه الصحيحين، ونقطة للصف الصحيح مع نوع خاطئ، وناقص نقطة لصف سليم.</li>
+      </ol>
+      <div class="legend"><span style="background:var(--orange)">متطرفة</span><span style="background:var(--blue)">مفقودة</span><span style="background:var(--red)">غير صالحة</span><span style="background:var(--gray)">مكرّرة</span></div>
+    </div>
+  </section>
+
+  <!-- اللعبة -->
+  <section id="game" class="hidden" aria-label="اللعبة">
+    <div class="card" style="margin-top:16px">
+      <div class="hud">
+        <span id="pathPill" class="pill path-pill"></span>
+        <span class="pill">⏱ <span id="time">90</span> ث</span>
+        <span class="pill">النقاط: <span id="score">0</span></span>
+        <span class="pill">وجدت: <span id="foundN">0</span> من 6</span>
+      </div>
+      <div class="timer" id="timerBar" aria-hidden="true"><i id="timerFill"></i></div>
+
+      <div class="hint" id="hint"></div>
+      <div class="hint hidden" id="stepsCard">
+        <b>بطاقة الخطوات</b>
+        <ol class="steps">
+          <li>اضغط «فرز تنازلي» ولاحظ أعلى قيمة: هل هي معقولة؟</li>
+          <li>اضغط «فرز تصاعدي» ولاحظ أدنى القيم: هل فيها قيمة مستحيلة؟</li>
+          <li>اختر من التصفية «الفارغة» ثم «غير الرقمية».</li>
+          <li>فعّل التنسيق الشرطي (أكبر من 60 / أقل من 18 / أقل من 0) لتبرز القيم.</li>
+          <li>لا تنسَ الأسماء: هل تكرّر صف كامل؟</li>
+        </ol>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="أدوات Excel">
+        <button class="tool" id="sortAsc">⬆ فرز تصاعدي</button>
+        <button class="tool" id="sortDesc">⬇ فرز تنازلي</button>
+        <button class="tool" id="sortName">أ‑ي فرز بالاسم</button>
+        <label>تصفية: <select class="tool" id="filter" aria-label="تصفية العمر">
+          <option value="all">الكل</option><option value="blank">الفارغة</option><option value="text">غير الرقمية</option></select></label>
+        <button class="tool" id="cf60" aria-pressed="false">تنسيق: أكبر من 60</button>
+        <button class="tool" id="cf18" aria-pressed="false">تنسيق: أقل من 18</button>
+        <button class="tool" id="cf0" aria-pressed="false">تنسيق: أقل من 0</button>
+        <button class="tool" id="reset">↺ الترتيب الأصلي</button>
+        <button class="tool" id="toggleSteps">📋 بطاقة الخطوات</button>
+      </div>
+
+      <div class="tablebox">
+        <table aria-label="جدول أعمار العاملين">
+          <thead><tr><th>م</th><th>العامل</th><th>العمر</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+
+      <div id="ask" class="hint hidden">
+        <b id="askTitle"></b>
+        <div class="opts" id="opts">
+          <button class="opt" data-t="متطرفة">متطرفة</button>
+          <button class="opt" data-t="مفقودة">مفقودة</button>
+          <button class="opt" data-t="غير صالحة">غير صالحة</button>
+          <button class="opt" data-t="مكرّرة">مكرّرة</button>
+          <button class="opt cancel" data-t="">إلغاء</button>
+        </div>
+      </div>
+      <div id="msg" class="info" role="status" aria-live="polite">اضغط على صف لتحديد الخطأ.</div>
+      <div style="margin-top:8px"><button class="btn alt" id="giveUp">أنهِ الجولة</button></div>
+    </div>
+  </section>
+
+  <!-- النتيجة -->
+  <section id="end" class="card hidden" aria-labelledby="et">
+    <h2 id="et">نتيجتك</h2>
+    <div class="big"><span id="finalScore">0</span> <span style="font-size:1rem" class="muted">من 12 نقطة</span></div>
+    <p id="rank" style="font-weight:700"></p>
+    <h2>الحل</h2>
+    <div class="res" id="results"></div>
+    <p class="muted">بعد الكشف عن الخطأ نقرّر: نصحّح بعد التحقق من المصدر، أو نستبعد القيمة، ولا نحلّل البيانات قبل أن نفعل ذلك.</p>
+    <div class="opts" style="margin-top:12px"><button class="btn" id="again">العب مرة أخرى</button><button class="btn alt" id="other">جرّب مسارًا آخر</button></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var DATA=[
+    {id:1,name:'أحمد',age:34},{id:2,name:'سارة',age:29},{id:3,name:'خالد',age:112},{id:4,name:'ليلى',age:41},
+    {id:5,name:'عمر',age:''},{id:6,name:'رنا',age:-27},{id:7,name:'يوسف',age:38},{id:8,name:'هدى',age:'ثلاثون'},
+    {id:9,name:'سامي',age:5},{id:10,name:'منى',age:45},{id:11,name:'أحمد',age:34},{id:12,name:'دانة',age:31}
+  ];
+  var ERR={3:'متطرفة',5:'مفقودة',6:'غير صالحة',8:'غير صالحة',9:'متطرفة',11:'مكرّرة',1:'مكرّرة'};
+  var GROUP=function(id){return id===1?11:id;};
+  var SOLUTION=[
+    {g:3,label:'خالد – 112',type:'متطرفة',tool:'فرز تنازلي أو تنسيق «أكبر من 60»: القيمة بعيدة جدًا عن البقية.'},
+    {g:5,label:'عمر – (فارغ)',type:'مفقودة',tool:'تصفية على «الفارغة».'},
+    {g:6,label:'رنا – ‎-27',type:'غير صالحة',tool:'فرز تصاعدي أو تنسيق «أقل من 0»: عمر سالب مستحيل.'},
+    {g:8,label:'هدى – «ثلاثون»',type:'غير صالحة',tool:'تصفية على «غير الرقمية»: نص بدل رقم.'},
+    {g:9,label:'سامي – 5',type:'متطرفة',tool:'فرز تصاعدي أو تنسيق «أقل من 18»: عمر غير معقول لعامل.'},
+    {g:11,label:'أحمد – 34 (الصف 11 مكرّر للصف 1)',type:'مكرّرة',tool:'فرز بالاسم: يظهر الصفان المتطابقان متجاورين.'}
+  ];
+  var PATHS={
+    blue:{name:'المسار الأزرق (دعم)',color:'var(--blue)',hint:'تلميح: ابحث عن قيمة كبيرة جدًا، وخلية فارغة، وقيمة مستحيلة (سالبة). جرّب الفرز والتصفية أولًا.',steps:true},
+    green:{name:'المسار الأخضر (أساسي)',color:'var(--green)',hint:'تلميح: الأخطاء من أربعة أنواع: متطرفة، مفقودة، غير صالحة، مكرّرة. منها قيمة مستحيلة.',steps:false},
+    orange:{name:'المسار البرتقالي (تحدٍّ)',color:'var(--orange)',hint:'تحدٍّ: ستة أخطاء، وبعضها لا يظهر بالفرز وحده. فكّر في الأسماء والنصوص أيضًا.',steps:false}
+  };
+  var $=function(id){return document.getElementById(id);};
+  var st={path:null,left:90,score:0,found:{},marks:{},timer:null,sort:null,filter:'all',cf:{60:false,18:false,0:false},selected:null,running:false,partial:{}};
+
+  function isNum(v){return typeof v==='number';}
+  function show(id){['start','game','end'].forEach(function(s){$(s).classList.toggle('hidden',s!==id);});}
+  function say(t,c){var m=$('msg');m.textContent=t;m.className=c||'info';}
+
+  function view(){
+    var rows=DATA.slice();
+    if(st.filter==='blank') rows=rows.filter(function(r){return r.age==='';});
+    if(st.filter==='text') rows=rows.filter(function(r){return typeof r.age==='string'&&r.age!=='';});
+    if(st.sort==='asc'||st.sort==='desc'){
+      var d=st.sort==='asc'?1:-1;
+      rows.sort(function(a,b){
+        var an=isNum(a.age),bn=isNum(b.age);
+        if(an&&bn) return (a.age-b.age)*d;
+        if(an) return -1; if(bn) return 1; return 0;
+      });
+    } else if(st.sort==='name'){
+      rows.sort(function(a,b){return a.name.localeCompare(b.name,'ar')||a.id-b.id;});
+    }
+    return rows;
+  }
+  function cfHit(v){
+    if(!isNum(v)) return false;
+    return (st.cf[60]&&v>60)||(st.cf[18]&&v<18)||(st.cf[0]&&v<0);
+  }
+  function render(){
+    var tb=$('tb');tb.innerHTML='';
+    view().forEach(function(r){
+      var tr=document.createElement('tr');tr.dataset.id=r.id;tr.tabIndex=0;
+      var g=GROUP(r.id),isMarked=(st.marks[g]===r.id);
+      if(isMarked) tr.className=st.partial[g]?'partial':'found';
+      if(st.selected===r.id) tr.className+=' sel';
+      if(st.marks['bad'+r.id]) tr.className+=' bad';
+      var td1=document.createElement('td');td1.className='rownum';td1.textContent=r.id;
+      var td2=document.createElement('td');td2.textContent=r.name;
+      var td3=document.createElement('td');td3.textContent=(r.age===''?'':String(r.age));
+      if(isNum(r.age)&&r.age<0) td3.textContent='\u200E'+r.age;
+      if(cfHit(r.age)) td3.className='cf';
+      if(isMarked){var t=document.createElement('span');t.className='tag';t.textContent=ERR[r.id];td3.appendChild(t);}
+      tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);tb.appendChild(tr);
+    });
+  }
+  function updateHud(){
+    $('score').textContent=st.score;
+    $('foundN').textContent=Object.keys(st.found).length;
+    $('time').textContent=st.left;
+    $('timerFill').style.width=(st.left/90*100)+'%';
+    $('timerBar').classList.toggle('low',st.left<=15);
+  }
+  function startGame(p){
+    st.path=p;st.left=90;st.score=0;st.found={};st.marks={};st.partial={};st.sort=null;st.filter='all';st.cf={60:false,18:false,0:false};st.selected=null;st.running=true;
+    $('filter').value='all';['cf60','cf18','cf0'].forEach(function(i){$(i).setAttribute('aria-pressed','false');});
+    var pp=$('pathPill');pp.textContent=PATHS[p].name;pp.style.background=PATHS[p].color;
+    $('hint').textContent=PATHS[p].hint;
+    $('stepsCard').classList.toggle('hidden',!PATHS[p].steps);
+    $('ask').classList.add('hidden');
+    say('اضغط على صف لتحديد الخطأ.','info');
+    show('game');render();updateHud();
+    clearInterval(st.timer);
+    st.timer=setInterval(function(){st.left--;updateHud();if(st.left<=0)finish();},1000);
+  }
+  function finish(){
+    if(!st.running)return;st.running=false;clearInterval(st.timer);
+    $('finalScore').textContent=st.score;
+    var n=Object.keys(st.found).length;
+    $('rank').textContent=st.score>=10?'🏆 صيّاد محترف! اكتشفت الأخطاء بدقة.':(st.score>=6?'👍 صيّاد ماهر. راجع ما فاتك في الحل.':'💪 تابع التدريب على الفرز والتصفية والتنسيق الشرطي وجرّب من جديد.');
+    var res=$('results');res.innerHTML='';
+    SOLUTION.forEach(function(s){
+      var d=document.createElement('div');d.className=st.found[s.g]?'ok':'miss';
+      d.innerHTML='<b></b><span class="tag"></span><span></span>';
+      d.children[0].textContent=(st.found[s.g]?'✔ ':'✘ ')+s.label;
+      d.children[1].textContent=s.type;d.children[2].textContent=s.tool;
+      res.appendChild(d);
+    });
+    show('end');
+  }
+  function openAsk(id){
+    st.selected=id;var r=DATA.filter(function(x){return x.id===id;})[0];
+    $('askTitle').textContent='الصف '+id+' ('+r.name+'): ما نوع الخطأ؟';
+    $('ask').classList.remove('hidden');render();
+  }
+  function judge(type){
+    var id=st.selected;$('ask').classList.add('hidden');st.selected=null;
+    if(!type){render();say('تم الإلغاء.','info');return;}
+    var g=GROUP(id);
+    if(!ERR[id]){
+      st.score=Math.max(0,st.score-1);st.marks['bad'+id]=true;
+      say('هذا الصف سليم: ناقص نقطة. فكّر مرة أخرى.','no');
+      setTimeout(function(){delete st.marks['bad'+id];render();},900);
+    } else if(st.found[g]){
+      say('وجدت هذا الخطأ من قبل.','info');
+    } else {
+      st.found[g]=true;st.marks[g]=id;
+      if(ERR[id]===type){st.score+=2;say('أحسنت! الصف والنوع صحيحان: +2','ok');}
+      else {st.score+=1;st.partial[g]=true;say('الصف صحيح لكن النوع «'+ERR[id]+'»: +1','ok');}
+    }
+    updateHud();render();
+    if(Object.keys(st.found).length===6) setTimeout(finish,700);
+  }
+
+  document.querySelectorAll('.path').forEach(function(b){b.addEventListener('click',function(){startGame(b.dataset.path);});});
+  $('tb').addEventListener('click',function(e){var tr=e.target.closest('tr');if(tr&&st.running)openAsk(+tr.dataset.id);});
+  $('tb').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&st.running){var tr=e.target.closest('tr');if(tr){e.preventDefault();openAsk(+tr.dataset.id);}}});
+  $('opts').addEventListener('click',function(e){var b=e.target.closest('button');if(b)judge(b.dataset.t);});
+  $('sortAsc').onclick=function(){st.sort='asc';render();};
+  $('sortDesc').onclick=function(){st.sort='desc';render();};
+  $('sortName').onclick=function(){st.sort='name';render();};
+  $('reset').onclick=function(){st.sort=null;st.filter='all';$('filter').value='all';render();};
+  $('filter').onchange=function(){st.filter=this.value;render();};
+  [['cf60',60],['cf18',18],['cf0',0]].forEach(function(p){
+    $(p[0]).onclick=function(){st.cf[p[1]]=!st.cf[p[1]];this.setAttribute('aria-pressed',String(st.cf[p[1]]));render();};
+  });
+  $('toggleSteps').onclick=function(){$('stepsCard').classList.toggle('hidden');};
+  $('giveUp').onclick=finish;
+  $('again').onclick=function(){startGame(st.path||'green');};
+  $('other').onclick=function(){show('start');};
+})();
+</script>
+</body>
+</html>
